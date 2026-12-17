@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Retrospectiva 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0e0a1f; --bg2:#1a1038; --pink:#ff4f8b; --sun:#ffd23f; --mint:#3de0d0; --violet:#7c5cff;
+  --ink:#fff7ec; --mute:#b9afd6;
+  --display:'Bricolage Grotesque','Arial Black',system-ui,sans-serif;
+  --body:'DM Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--bg);color:var(--ink);font-family:var(--body);overflow:hidden}
+*{box-sizing:border-box;margin:0;padding:0}
+body{min-height:100vh;background:var(--bg);color:var(--ink);font-family:var(--body)}
+/* cartão para celular */
+#cardview{display:none;min-height:100%;overflow:auto;padding:24px 16px 40px;text-align:center;background:var(--bg)}
+body.cardmode{overflow:auto}
+body.cardmode #stage{display:none}
+body.cardmode #cardview{display:block}
+#cardview h1{font-size:30px;margin:6px 0 4px}
+#cardview p{color:var(--mute);font-size:16px;margin:0 auto 16px;max-width:360px}
+#cardview img{display:block;width:100%;max-width:380px;margin:0 auto;border-radius:20px;box-shadow:0 20px 50px #0009;-webkit-touch-callout:default;user-select:auto}
+#cv-full{position:fixed;inset:0;z-index:50;background:#000;display:none}
+#cv-full.on{display:block}
+#cardview #cv-full img{width:100%;height:100%;max-width:none;object-fit:contain;border-radius:0;box-shadow:none}
+#cv-hint{position:absolute;left:50%;bottom:24px;transform:translateX(-50%);width:max-content;max-width:90%;padding:12px 18px;border-radius:99px;background:#000d;color:#fff;font-size:15px;transition:opacity .6s;pointer-events:none}
+#cardview .btn{display:inline-block;border:0;cursor:pointer;font-family:inherit;margin:0 0 18px;padding:14px 26px;border-radius:99px;background:var(--sun);color:var(--bg);font-weight:700;font-size:17px}
+
+#cardview{display:block}
+</style>
+</head>
+<body>
+<main id="cardview" aria-live="polite">
+  <h1 id="cv-title"></h1>
+  <p>Toque no botão, ou segure o dedo sobre a imagem, para salvar.</p>
+  <button class="btn" id="cv-save" type="button" disabled>Gerando cartão…</button>
+  <img id="cv-img" alt="Cartão vertical com as estatísticas do ano">
+  <div id="cv-full"><img id="cv-full-img" alt="Cartão em tela cheia"><div id="cv-hint">Segure para salvar. Toque para voltar.</div></div>
+</main>
+
+<script>
+const FOTOS = "fotos/";
+const PAL = [["#ff4f8b","#7c5cff","#ffd23f"],["#3de0d0","#2b5cff","#ff4f8b"],["#ffd23f","#ff7a3d","#7c5cff"],["#7c5cff","#ff4f8b","#3de0d0"],["#2bd67b","#1d7a8c","#ffd23f"],["#ff7a3d","#c4177a","#3de0d0"]];
+
+const PESSOAS = [
+ {id:"romeo",nome:"Romeo",photo:"romeo.jpg",pos:[0.5,0.35],arq:"O bruxo da IA",frase:"“Por ter colocado o Ronaldinho em TODOS os nossos rolês”",
+  stats:[["2.475x","a frase “pô bicho”"],["87h","de tempo médio para fazer um pix"],["99,9%","do ano viajando"],["#1","Frase mais dita: “Foi com milhas”"]]},
+ {id:"josi",nome:"Josi",photo:"josi.jpg",pos:[0.5,0.5],arq:"A amiga do pessoal do outro plano",frase:"“Por ajeitar as almofadas para seu amigo Gasparzinho”",
+  stats:[["999+","carsinhas vendidas"],["245","países conhecidos só esse ano"],["100%","de melhora no Imagem e Ação"],["#1","Frase mais dita: “Minha Nossa Senhora”"]]},
+ {id:"lucas",nome:"Lucas",photo:"lucas.jpg",pos:[0.5,0.3],arq:"O calveludo mais querido do Brasil",frase:"“Por ter feito o transplante capilar que mais deu certo”",
+  stats:[["7.500","fios de cabelos transplantados"],["3 horas","de CS (virou pai)"],["20.275","horas usando o Claudião"],["#1","Frase mais dita: “Bora”"]]},
+ {id:"bruna",nome:"Bruna",photo:"bruna.jpg",pos:[0.5,0.45],arq:"A da crença limitante",frase:"“Por ter acreditado que no nordeste não tinha almondega”",
+  stats:[["375x","mandou alguém “há pá bosta”"],["-5.000","horas de sono"],["365","dias de esposa troféu"],["#1","Frase mais dita: “Vou ver se minha mãe pode ficar com o Matteo”"]]},
+ {id:"karen",nome:"Karen",photo:"karen.jpg",pos:[0.5,0.68],arq:"A rainha do Jangaday",frase:"“Por ter achado que ainda estava na jangada”",
+  stats:[["3.521","perfumes vendidos"],["3 horas","salvando bebês de Nazarés"],["7 dias","doida com a semana maluca da escola"],["#1","Frase mais dita: “Não podemos, estamos longe”"]]},
+ {id:"pomba",nome:"Pomba",photo:"pomba.jpg",pos:[0.5,0.6],arq:"O louco instantâneo",frase:"“Por protagonizar perdas de copos que estavam na mão”",
+  stats:[["1+","emprego"],["5 horas","fazendo amizade no McDrive"],["578","horas falando sobre perfume"],["#1","Frase mais dita: “Ai é locura”"]]},
+ {id:"ze",nome:"Zé",photo:"ze.jpg",pos:[1,0.4],arq:"O cagão",frase:"“Por ter cagado mais do que visitou pontos turísticos na Europa”",
+  stats:[["75","banheiros conhecidos"],["35","véias felizes"],["7.500","“Beó’s” resolvidos"],["#1","Frase mais dita: “Vambora”"]]},
+ {id:"bia",nome:"Bia Canella",photo:"bia.jpg",pos:[0.5,0.8],arq:"A rainha do Big Tasty com casquinha",frase:"“Por ter soltado essa pérola no MC”",
+  stats:[["3 horas","desviando do Papa"],["365","dias indo na academia e falando que é bom"],["689 kg","de pacientes eliminados"],["#1","Frase mais dita: “JOSÉ”"]]},
+ {id:"ste",nome:"Ste",photo:"ste.jpg",pos:[0.5,0.5],arq:"A especialista em dar “Apto” para o povo",frase:"“Por ter passado na prova de médica do trabalho e sair carimbando apto”",
+  stats:[["986","perícias realizadas"],["1","casamento muito bem planejado"],["75","tipos de esportes diferentes"],["#1","Frase mais dita: “Gripa‑lo‑ei”"]]},
+ {id:"vi",nome:"Vi",photo:"vi.jpg",pos:[0.5,0.4],arq:"O Dr. Claude",frase:"“Por não existir Vinícius sem Claude”",
+  stats:[["30.000","linhas de código"],["1","casamento muito bem vivido"],["35","xingamentos por minuto nos jogos do Palmeiras"],["#1","Frase mais dita: “Fecha a janela”"]]},
+ {id:"giovanna",nome:"Giovanna",photo:"giovanna.jpg",pos:[0.5,0.62],arq:"A mãe mil e uma mãos",frase:"“Por ter passado o ano sendo mãe, especialista em harmonização facial e influencer”",
+  stats:[["982","botox aplicados"],["3.564","mamadeiras dadas"],["150","horas de stories"],["#1","Frase mais dita: “Naturalidade e delicadeza”"]]},
+ {id:"kaue",nome:"Kauê",photo:"kaue.jpg",pos:[0.5,0.3],arq:"O mais novo pai policial",frase:"“Por ter finalmente assumido o cargo depois de muitos percalços”",
+  stats:[["3.000 km","de montanhas subidas"],["300","horas de academia de polícia"],["0","bombas tomadas (é o que achamos)"],["#1","Frase mais dita: “Não é possível”"]]},
+ {id:"be",nome:"Bê",photo:"be.jpg",inteira:true,arq:"A nossa organizadora oficial de eventos",frase:"“Por ter organizado TODOS os nossos rolês”",
+  stats:[["82","CNPJs"],["999+","amigos"],["88","casamentos"],["#1","Frase mais dita: “Perguntei pro Chat”"]]},
+ {id:"ebinho",nome:"Ebinho",photo:"ebinho.jpg",pos:[0.5,0.62],arq:"O nosso camelô preferido",frase:"“Por vender camisetas do Brasil quase oficiais e não entregar”",
+  stats:[["43","camisetas vendidas, sendo 3 entregues"],["1.266","horas de CS"],["652","jogos de Beach Tennis"],["#1","Frase mais dita: “Quadra do clube tá reservada”"]]}
+];
+function initials(n){return n.replace(/[^\p{L} ]/gu,'').split(' ').filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase()}
+
+
+PESSOAS.forEach((p,i)=>{ p.cores = PAL[i % PAL.length]; });
+const $ = s => document.querySelector(s);
+function rr(ctx,x,y,w,h,r){ctx.beginPath();ctx.roundRect?ctx.roundRect(x,y,w,h,r):ctx.rect(x,y,w,h);}
+async function drawCard(p){
+  try{ await Promise.all([document.fonts.load('800 80px "Bricolage Grotesque"'),document.fonts.load('700 40px "DM Sans"'),document.fonts.load('400 40px "DM Sans"')]); }catch(e){}
+  const W=1080,H=1920, c=document.createElement('canvas'); c.width=W; c.height=H;
+  const x=c.getContext('2d'); const [c1,c2,c3]=p.cores;
+  let g=x.createLinearGradient(0,0,W,H); g.addColorStop(0,c1); g.addColorStop(.55,c2); g.addColorStop(1,'#0e0a1f'); x.fillStyle=g; x.fillRect(0,0,W,H);
+  x.globalAlpha=.18; x.fillStyle=c3; x.beginPath(); x.arc(940,260,360,0,7); x.fill();
+  x.fillStyle='#fff'; x.beginPath(); x.arc(80,1500,300,0,7); x.fill(); x.globalAlpha=1;
+  x.textAlign='left'; x.textBaseline='alphabetic';
+  x.fillStyle='#fff'; x.font='700 34px "DM Sans",sans-serif'; x.letterSpacing='8px'; x.fillText('RETROSPECTIVA 2026',70,100); x.letterSpacing='0px';
+  // foto
+  const fx=70,fy=140,fw=940,fh=820;
+  let img=null;
+  if(p.photo){ img = await new Promise(r=>{const i=new Image(); i.onload=()=>r(i); i.onerror=()=>r(null); i.src=FOTOS+p.photo;}); }
+  x.save(); rr(x,fx,fy,fw,fh,36); x.clip();
+  if(img){ const s=Math.max(fw/img.width,fh/img.height); const dw=img.width*s, dh=img.height*s; const ps=p.pos||[.5,.5]; x.drawImage(img,fx+(fw-dw)*ps[0],fy+(fh-dh)*ps[1],dw,dh);
+    if(p.inteira){ x.fillStyle='#0e0a1fcc'; x.fillRect(fx,fy,fw,fh); const k=Math.min(fw/img.width,fh/img.height), iw=img.width*k, ih=img.height*k; x.drawImage(img,fx+(fw-iw)/2,fy+(fh-ih)/2,iw,ih); } }
+  else { const gg=x.createLinearGradient(fx,fy,fx+fw,fy+fh); gg.addColorStop(0,c3); gg.addColorStop(1,c1); x.fillStyle=gg; x.fillRect(fx,fy,fw,fh);
+    x.fillStyle='#ffffffdd'; x.font='800 300px "Bricolage Grotesque",sans-serif'; x.textAlign='center'; x.fillText(initials(p.nome),fx+fw/2,fy+fh/2+105); x.textAlign='left'; }
+  x.restore();
+  // nome
+  x.fillStyle='#fff'; x.font='800 150px "Bricolage Grotesque",sans-serif';
+  x.font='800 120px "Bricolage Grotesque",sans-serif'; let fs=120; while(x.measureText(p.nome).width>940 && fs>60){fs-=6; x.font=`800 ${fs}px "Bricolage Grotesque",sans-serif`;}
+  x.fillText(p.nome,70,1080);
+  // arquétipo
+  x.font='700 40px "DM Sans",sans-serif'; const aw=x.measureText(p.arq).width+64;
+  x.fillStyle=c3; rr(x,70,1105,Math.min(aw,940),64,32); x.fill();
+  x.fillStyle='#0e0a1f'; x.fillText(p.arq,102,1151);
+  // frase de destaque (até 3 linhas; diminui se precisar)
+  { const words=p.frase.split(' '); let size=36, out;
+    do{ x.font=`700 ${size}px "Bricolage Grotesque",sans-serif`; out=[]; let cl='';
+      words.forEach(w=>{const t=cl?cl+' '+w:w; if(x.measureText(t).width>940&&cl){out.push(cl);cl=w}else cl=t}); out.push(cl);
+      if(out.length<=3) break; size-=2; }while(size>28);
+    x.fillStyle='#fff'; out.slice(0,3).forEach((s,k)=>x.fillText(s,70,1220+k*(size+8))); }
+  // estatísticas
+  let y=1345;
+  p.stats.forEach(([n,l],i)=>{
+    x.fillStyle='#0e0a1f66'; rr(x,70,y,940,108,24); x.fill();
+    x.fillStyle=c3; x.font='800 68px "Bricolage Grotesque",sans-serif'; x.fillText(n,106,y+78);
+    const nw=Math.max(x.measureText(n).width+34,200);
+    x.fillStyle='#fff';
+    const mw=940-nw-60, ws=l.split(' ');
+    const brk=()=>{const o=[]; let cl=''; ws.forEach(w=>{const t=cl?cl+' '+w:w; if(x.measureText(t).width>mw&&cl){o.push(cl);cl=w}else cl=t}); o.push(cl); return o;};
+    let fs2=32, lh=36; x.font=`500 ${fs2}px "DM Sans",sans-serif`; let ls=brk();
+    if(ls.length>2){ fs2=28; lh=32; x.font=`500 ${fs2}px "DM Sans",sans-serif`; ls=brk(); }
+    const nl=Math.min(ls.length,3), sy=y+54-(nl-1)*lh/2+fs2*0.35;
+    ls.slice(0,3).forEach((s,k)=>x.fillText(s,70+nw+20,sy+k*lh));
+    y+=120;
+  });
+  // rodapé
+  x.fillStyle='#ffffffcc'; x.font='700 34px "DM Sans",sans-serif'; x.fillText('#Turma2026',70,1878);
+  x.textAlign='right'; x.fillText('Estatísticas 100% inventadas',1010,1878);
+  return c;
+}
+async function showCard(id){
+  const p = PESSOAS.find(q=>q.id===id);
+  document.body.classList.add('cardmode');
+  if(!p){ $('#cv-title').textContent='Cartão não encontrado'; return; }
+  $('#cv-title').textContent = p.nome+', seu ano em números';
+  const cv = await drawCard(p);
+  const url = cv.toDataURL('image/png');
+  $('#cv-img').src = url;
+  const btn=$('#cv-save'), full=$('#cv-full');
+  let hintTimer;
+  const openFull=()=>{ $('#cv-full-img').src=url; full.classList.add('on'); const h=$('#cv-hint'); h.style.opacity=1;
+    clearTimeout(hintTimer); hintTimer=setTimeout(()=>h.style.opacity=0,3000); };
+  full.onclick=()=>full.classList.remove('on');
+  $('#cv-img').onclick=openFull;
+  // o arquivo é preparado antes do toque: o compartilhamento precisa acontecer no próprio clique
+  const blob = await new Promise(r=>cv.toBlob(r,'image/png'));
+  const file = blob && new File([blob],'retrospectiva-'+p.id+'.png',{type:'image/png'});
+  btn.disabled=false; btn.textContent='Salvar ou compartilhar imagem';
+  btn.onclick=()=>{
+    if(file && navigator.canShare && navigator.canShare({files:[file]}))
+      navigator.share({files:[file]}).catch(e=>{ if(e.name!=='AbortError') openFull(); });
+    else { const a=document.createElement('a'); a.href=url; a.download=file?file.name:'cartao.png'; a.click(); }
+  };
+}
+
+
+const route = () => showCard(location.hash.slice(1).replace('card-',''));
+addEventListener('hashchange', () => location.reload());
+route();
+</script>
+</body>
+</html>
